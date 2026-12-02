@@ -184,6 +184,17 @@ on-chain preflight checks, builds unsigned calldata, previews via
 bond-at-risk notice, and executes **only** after explicit user confirmation.
 All lookups are keyed by `0x` address only.
 
+## Web app (`web/`)
+
+A React + Vite + TypeScript + Tailwind dApp wired directly to the canonical
+mainnet contracts via `viem` and standard browser wallet connect (`window.ethereum`):
+
+```bash
+cd web && npm install && npm run dev
+```
+
+Deployable directly to Vercel or Cloudflare Pages with Root Directory set to `web`.
+
 ## For the website
 
 - Events: `PromiseDeclared`, `PromiseAttested(promiseId, promiser, counterparty, stakeRefunded)`,

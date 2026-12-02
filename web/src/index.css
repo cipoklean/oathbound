@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --surface-subtle: #f4f2ec;
+  --border: #e5e2d9;
+  --border-strong: #d4d0c5;
+  --ink: #111114;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+  --accent: #b87a14;
+  --accent-hover: #9d660e;
+  --accent-soft: rgba(184, 122, 20, 0.1);
+  --accent-ink: #ffffff;
+  --positive: #15803d;
+  --positive-soft: rgba(21, 128, 61, 0.1);
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.1);
+}
+
+.dark {
+  --bg: #09090b;
+  --surface: #111114;
+  --surface-subtle: #18181c;
+  --border: #232329;
+  --border-strong: #32323a;
+  --ink: #f4f4f5;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #71717a;
+  --accent: #d99b26;
+  --accent-hover: #e5ab3c;
+  --accent-soft: rgba(217, 155, 38, 0.12);
+  --accent-ink: #09090b;
+  --positive: #34d399;
+  --positive-soft: rgba(52, 211, 153, 0.11);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.11);
+}
+
+@layer base {
+  html {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    margin: 0;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural grid backdrop confined strictly to top hero header */
+.ledger-grid {
+  background-image:
+    linear-gradient(to right, var(--border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent 90%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent 90%);
+}

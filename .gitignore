@@ -12,6 +12,7 @@ keystore/
 .DS_Store
 .vscode/
 node_modules/
+web/dist/
 
 # Local audit artifacts
 .sc-auditor-work/
