@@ -24,8 +24,8 @@ Canonical deployment (tx `0x9aafdc17d6405059a814c8b5f047827fc01e8765651435bd8fe9
 
 | Contract | Address | BscScan | Sourcify |
 |---|---|---|---|
-| PromiseBond | `0x68b00E4F870d85Bb559d4A8fd3F602dc4c2c36e2` | web form needed | exact_match |
-| AgentReputation | `0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200` | web form needed | exact_match |
+| PromiseBond | `0x68b00E4F870d85Bb559d4A8fd3F602dc4c2c36e2` | verified | exact_match |
+| AgentReputation | `0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200` | verified | exact_match |
 
 Deployer: `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655` (holds no special powers — the contracts have zero owner functions).
 

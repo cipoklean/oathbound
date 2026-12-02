@@ -14,10 +14,10 @@ Built for the BNB Chain × Binance Wallet Agent ID Hackathon.
 
 **BSC mainnet (chain 56)** — pin these exact addresses; anyone can deploy lookalikes:
 
-| Contract | Address |
-|---|---|
-| PromiseBond | [`0x68b00E4F870d85Bb559d4A8fd3F602dc4c2c36e2`](https://bscscan.com/address/0x68b00E4F870d85Bb559d4A8fd3F602dc4c2c36e2) |
-| AgentReputation | [`0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200`](https://bscscan.com/address/0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200) |
+| Contract | Address | BscScan | Sourcify |
+|---|---|---|---|
+| PromiseBond | [`0x68b00E4F870d85Bb559d4A8fd3F602dc4c2c36e2`](https://bscscan.com/address/0x68b00E4F870d85Bb559d4A8fd3F602dc4c2c36e2#code) | verified | `exact_match` |
+| AgentReputation | [`0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200`](https://bscscan.com/address/0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200#code) | verified | `exact_match` |
 
 BSC testnet (chain 97, `MockAgentID` gate stand-in): PromiseBond
 `0xb882A0f258043bDb381751BbdA4FE49fA6044285`, AgentReputation
@@ -164,6 +164,26 @@ is the **Verify & Publish** web form using the standard-JSON inputs in
 `verification/` (compiler settings + constructor args are documented there).
 `--verifier sourcify` also works for free but does not feed BscScan.
 
+## Agentic Wallet skill
+
+`skills/oathbound/` ships an OpenClaw / Agent Skills-compatible skill for
+plain-language interaction with the canonical mainnet contracts via `baw`:
+
+```bash
+# Install into an agent runtime
+npx skills add https://github.com/cipoklean/oathbound/tree/main/skills/oathbound
+
+# Or run the zero-dependency helper directly (Node >= 18)
+node skills/oathbound/scripts/oathbound.mjs stats
+node skills/oathbound/scripts/oathbound.mjs profile <0xAddress>
+```
+
+Every write action (`declarePromise`, `attest`, `expire`, `claimRefund`) runs
+on-chain preflight checks, builds unsigned calldata, previews via
+`baw contract-call preview`, displays the parsed transaction, risks, and
+bond-at-risk notice, and executes **only** after explicit user confirmation.
+All lookups are keyed by `0x` address only.
+
 ## For the website
 
 - Events: `PromiseDeclared`, `PromiseAttested(promiseId, promiser, counterparty, stakeRefunded)`,
@@ -187,6 +207,6 @@ is the **Verify & Publish** web form using the standard-JSON inputs in
 
 ## Repo hygiene
 
-- Contracts: `src/` · tests: `test/` (+ `test/fork/`) · deploy: `script/`
+- Contracts: `src/` · tests: `test/` (+ `test/fork/`) · deploy: `script/` · skill: `skills/oathbound/` · ABIs: `abi/` · verification: `verification/`
 - `lib/forge-std` is a git submodule: `git clone --recurse-submodules` or
   `git submodule update --init` after cloning.

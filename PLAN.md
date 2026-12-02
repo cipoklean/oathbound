@@ -162,9 +162,12 @@ Ship the ABI so the site can render live promises and scores.
   - PromiseBond `0x68b00E4F870d85Bb559d4A8fd3F602dc4c2c36e2` (**canonical**)
   - AgentReputation `0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200` (**canonical**)
   - Sourcify: both `exact_match`. Deployer: user-controlled `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655` (zero powers over contracts).
-- [ ] **BscScan verification** — user uploads `verification/*.standard-json.json`
-  via the Verify & Publish web form (hackathon requirement).
-- [ ] Agentic Wallet skill (point at the canonical mainnet instance only).
+- [x] **BscScan verification** — both `PromiseBond` and `AgentReputation`
+  verified and open-sourced on BscScan (chain 56).
+- [x] **Agentic Wallet skill** — `skills/oathbound/` (`SKILL.md`, zero-dep
+  `scripts/oathbound.mjs`, `references/contracts.md`), pinned to canonical
+  mainnet contracts, enforcing `baw contract-call preview` → explicit user
+  confirmation → `baw contract-call execute`, address-only lookups.
 - [ ] ≥30 real Agent ID holder interactions before 2026-12-09 08:00 UTC.
 
 ## Repo rules
