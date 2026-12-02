@@ -1,9 +1,14 @@
 import { useState } from "react";
-import { Check, Copy, LogOut, Moon, ShieldCheck, Sun, Wallet, AlertTriangle } from "lucide-react";
+import { motion } from "framer-motion";
+import { AlertTriangle, Check, Copy, LogOut, Moon, ShieldCheck, Sun, Wallet } from "lucide-react";
 import type { WalletState } from "../hooks/useWallet";
 import { copyToClipboard, shortAddr } from "../lib/format";
 
+export type PageView = "landing" | "app";
+
 interface HeaderProps {
+  view: PageView;
+  onSelectView: (view: PageView) => void;
   wallet: WalletState;
   blockNumber: bigint | null;
   dark: boolean;
@@ -11,7 +16,15 @@ interface HeaderProps {
   onInspectAddress: (addr: string) => void;
 }
 
-export function Header({ wallet, blockNumber, dark, onToggleTheme, onInspectAddress }: HeaderProps) {
+export function Header({
+  view,
+  onSelectView,
+  wallet,
+  blockNumber,
+  dark,
+  onToggleTheme,
+  onInspectAddress,
+}: HeaderProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -24,22 +37,59 @@ export function Header({ wallet, blockNumber, dark, onToggleTheme, onInspectAddr
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        {/* Brand mark */}
-        <div className="flex items-center gap-3">
-          <a href="#top" className="flex items-center gap-2.5 focus:outline-none">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
+        {/* Left: Brand + View Switcher */}
+        <div className="flex min-w-0 items-center gap-2 sm:gap-5">
+          <button
+            type="button"
+            onClick={() => onSelectView("landing")}
+            className="flex shrink-0 items-center gap-2 focus:outline-none cursor-pointer"
+          >
             <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)]">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="12" cy="12" r="8.5" stroke="var(--accent)" strokeWidth="2.2" />
                 <circle cx="12" cy="12" r="2.6" fill="var(--ink)" />
               </svg>
             </span>
-            <span className="text-[15px] font-semibold tracking-tight text-[var(--ink)]">
+            <span className="hidden text-[15px] font-semibold tracking-tight text-[var(--ink)] sm:inline">
               Oathbound
             </span>
-          </a>
+          </button>
 
-          <div className="hidden items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink-secondary)] sm:flex">
+          <nav
+            aria-label="Primary view"
+            className="flex shrink-0 items-center rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5"
+          >
+            {(
+              [
+                { id: "landing", label: "Overview" },
+                { id: "app", label: "App" },
+              ] as const
+            ).map((item) => {
+              const active = view === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectView(item.id)}
+                  className={`relative rounded-md px-2.5 py-1 text-xs font-medium transition-colors sm:px-3 cursor-pointer ${
+                    active ? "text-[var(--ink)]" : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="nav-view-pill"
+                      transition={{ type: "spring", stiffness: 460, damping: 34 }}
+                      className="absolute inset-0 rounded-md bg-[var(--surface-subtle)]"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          <div className="hidden items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs text-[var(--ink-secondary)] md:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--positive)]" />
             <span className="font-medium">Chain 56</span>
             {blockNumber !== null && (
@@ -62,15 +112,17 @@ export function Header({ wallet, blockNumber, dark, onToggleTheme, onInspectAddr
           </button>
 
           {!wallet.address ? (
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.97 }}
               onClick={wallet.connect}
               disabled={wallet.connecting}
               className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 text-sm font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60 cursor-pointer"
             >
               <Wallet className="h-4 w-4" />
-              <span>{wallet.connecting ? "Connecting…" : "Connect Wallet"}</span>
-            </button>
+              <span className="hidden sm:inline">{wallet.connecting ? "Connecting…" : "Connect Wallet"}</span>
+              <span className="sm:hidden">{wallet.connecting ? "…" : "Connect"}</span>
+            </motion.button>
           ) : (
             <div className="flex items-center gap-1.5">
               {wallet.isWrongChain && (
@@ -88,7 +140,7 @@ export function Header({ wallet, blockNumber, dark, onToggleTheme, onInspectAddr
                 {wallet.hasAgentId === true && (
                   <span
                     title="Holds SPACE ID Agent ID on chain 56"
-                    className="hidden items-center gap-1 rounded-md bg-[var(--positive-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--positive)] md:inline-flex"
+                    className="hidden items-center gap-1 rounded-md bg-[var(--positive-soft)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--positive)] lg:inline-flex"
                   >
                     <ShieldCheck className="h-3 w-3" />
                     Agent ID
@@ -97,7 +149,7 @@ export function Header({ wallet, blockNumber, dark, onToggleTheme, onInspectAddr
                 {wallet.hasAgentId === false && (
                   <span
                     title="No Agent ID found on chain 56"
-                    className="hidden items-center gap-1 rounded-md bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--ink-muted)] md:inline-flex"
+                    className="hidden items-center gap-1 rounded-md bg-[var(--surface-subtle)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--ink-muted)] lg:inline-flex"
                   >
                     No Agent ID
                   </span>

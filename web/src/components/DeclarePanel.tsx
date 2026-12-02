@@ -301,7 +301,7 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
           {cpCheck === "valid" && (
             <p className="flex items-center gap-1.5 text-xs text-[var(--positive)]">
               <ShieldCheck className="h-3.5 w-3.5" />
-              Valid Agent ID holder — eligible to attest this promise.
+              Valid Agent ID holder. Eligible to attest this promise.
             </p>
           )}
           {cpCheck === "no_id" && (
@@ -401,7 +401,7 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-[var(--ink)]">Resolution deadline</span>
-            <span className="text-[11px] text-[var(--ink-muted)]">1 min – 365 days</span>
+            <span className="text-[11px] text-[var(--ink-muted)]">1 min to 365 days</span>
           </div>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {DEADLINE_PRESETS.map((p) => (
@@ -536,19 +536,19 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
             <div className="flex items-center justify-between gap-2">
               <dt className="text-[var(--ink-muted)]">Counterparty</dt>
               <dd className="font-mono text-xs text-[var(--ink)]">
-                {normalizedCounterparty ? shortAddr(normalizedCounterparty) : "—"}
+                {normalizedCounterparty ? shortAddr(normalizedCounterparty) : "Not set"}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-2">
               <dt className="text-[var(--ink-muted)]">Task hash</dt>
               <dd className="font-mono text-xs text-[var(--ink)]">
-                {taskHash ? shortHash(taskHash) : "—"}
+                {taskHash ? shortHash(taskHash) : "Not set"}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-2">
               <dt className="text-[var(--ink-muted)]">Deadline</dt>
               <dd className="font-mono text-xs text-[var(--ink)] tabular-nums">
-                {deadlineSec > 0n ? formatUtcDate(deadlineSec) : "—"}
+                {deadlineSec > 0n ? formatUtcDate(deadlineSec) : "Not set"}
               </dd>
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
@@ -574,7 +574,7 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
           <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
             <div className="flex items-center gap-1.5 font-medium text-[var(--ink)]">
               <Flame className="h-3.5 w-3.5 text-[var(--accent)]" />
-              <span>Bond at risk — no cancellation</span>
+              <span>Bond at risk: no cancellation</span>
             </div>
             <p className="mt-1">
               Once declared, a promise resolves once: your counterparty attests on or before the deadline (stake returns to you), or anyone calls <code className="text-[var(--ink)]">expire()</code> after the deadline (stake burns to <code className="text-[var(--ink)]">0x…dEaD</code> and records broken).

@@ -248,7 +248,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   InvalidPromise: "That promise ID does not exist.",
   PromiseNotOpen: "This promise has already been resolved.",
   NotCounterparty: "Only the named counterparty can attest this promise.",
-  SameBlockAttest: "Wait for the next block (~1–3 seconds) before attesting.",
+  SameBlockAttest: "Wait for the next block (about 1 to 3 seconds) before attesting.",
   DeadlinePassed: "The deadline has already passed. Only expire() remains.",
   DeadlineNotPassed: "Deadline has not passed yet. Wait until after the deadline to expire.",
   NothingToClaim: "No deferred refund is pending for this wallet.",

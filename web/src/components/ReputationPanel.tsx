@@ -48,7 +48,7 @@ export function ReputationPanel({
       return;
     }
     if (!isAddress(trimmed)) {
-      setError("Invalid 0x address. Oathbound looks up reputation strictly by wallet address — name search is disabled.");
+      setError("Invalid 0x address. Oathbound looks up reputation strictly by wallet address; name search is disabled.");
       setProfile(null);
       return;
     }
@@ -206,7 +206,7 @@ export function ReputationPanel({
               <div className="sm:text-right">
                 <div className="text-xs text-[var(--ink-muted)]">Kept ratio (scoreBps)</div>
                 <div className="mt-0.5 font-mono text-3xl font-semibold tracking-tight text-[var(--ink)] tabular-nums">
-                  {totalResolved === 0n ? "—" : formatBps(profile.scoreBps)}
+                  {totalResolved === 0n ? "N/A" : formatBps(profile.scoreBps)}
                 </div>
                 <div className="text-[11px] text-[var(--ink-muted)] tabular-nums">
                   {totalResolved === 0n

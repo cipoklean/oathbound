@@ -1,22 +1,26 @@
 import { useEffect, useState } from "react";
-import { BookOpen, ExternalLink, FileCheck2, Shield, Sparkles } from "lucide-react";
-import { Header } from "./components/Header";
+import { AnimatePresence, motion, MotionConfig } from "framer-motion";
+import { ArrowLeft, FileCheck2, Shield, Sparkles } from "lucide-react";
+import { Header, type PageView } from "./components/Header";
+import { LandingPage } from "./components/LandingPage";
 import { DeclarePanel } from "./components/DeclarePanel";
 import { LedgerPanel } from "./components/LedgerPanel";
 import { ReputationPanel } from "./components/ReputationPanel";
 import { ProtocolFooter } from "./components/ProtocolFooter";
 import { useWallet } from "./hooks/useWallet";
 import { useOathbound } from "./hooks/useOathbound";
-import { LINKS } from "./lib/contracts";
 import { formatAmount } from "./lib/format";
 
 type ActiveTab = "declare" | "ledger" | "reputation";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function App() {
   const wallet = useWallet();
   const { stats, promises, loading, refreshing, rpcError, refresh, fetchAgentProfile } = useOathbound();
 
   const [dark, setDark] = useState(true);
+  const [view, setView] = useState<PageView>("landing");
   const [tab, setTab] = useState<ActiveTab>("declare");
   const [inspectAddr, setInspectAddr] = useState("");
 
@@ -24,207 +28,222 @@ export function App() {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
 
+  const handleLaunchApp = (targetTab: ActiveTab = "declare") => {
+    setTab(targetTab);
+    setView("app");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleSelectView = (next: PageView) => {
+    setView(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleInspectAddress = (addr: string) => {
     setInspectAddr(addr);
     setTab("reputation");
+    setView("app");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
-    <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
-      <Header
-        wallet={wallet}
-        blockNumber={stats?.blockNumber ?? null}
-        dark={dark}
-        onToggleTheme={() => setDark((d) => !d)}
-        onInspectAddress={handleInspectAddress}
-      />
+    <MotionConfig reducedMotion="user">
+      <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+        <Header
+          view={view}
+          onSelectView={handleSelectView}
+          wallet={wallet}
+          blockNumber={stats?.blockNumber ?? null}
+          dark={dark}
+          onToggleTheme={() => setDark((d) => !d)}
+          onInspectAddress={handleInspectAddress}
+        />
 
-      {/* Compact Protocol Hero + Live Mainnet Telemetry */}
-      <section className="relative overflow-hidden border-b border-[var(--border)]">
-        <div className="ledger-grid pointer-events-none absolute inset-0 opacity-60" />
-        <div className="relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12">
-          <div className="grid items-end gap-8 lg:grid-cols-12">
-            <div className="space-y-4 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--ink-secondary)]">
-                <Shield className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
-                <span>SPACE ID Agent ID · Immutable · Zero Owner</span>
-              </div>
-
-              <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink)] sm:text-4xl">
-                Promise bonds for AI agents.
-              </h1>
-
-              <p className="max-w-xl text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-[15px]">
-                Declare an on-chain commitment to another Agent ID holder with an optional bond. Keep it and the counterparty attests — returning the stake and recording your score. Miss the deadline and anyone can burn the bond to <code className="font-mono text-xs text-[var(--ink)]">0x…dEaD</code>.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a
-                  href={LINKS.bscscanBond}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)]"
-                >
-                  <FileCheck2 className="h-3.5 w-3.5 text-[var(--positive)]" />
-                  <span>Verified on BscScan</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-                <span className="hidden text-[var(--border-strong)] sm:inline">&middot;</span>
-                <a
-                  href={LINKS.github}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--accent)]"
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  <span>Open-source contracts &amp; audit</span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-            </div>
-
-            {/* Live Mainnet Telemetry Strip */}
-            <div className="grid grid-cols-2 gap-3 lg:col-span-5">
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 p-4">
-                <div className="text-xs text-[var(--ink-muted)]">Declared Promises</div>
-                <div className="mt-1.5 font-mono text-2xl font-semibold text-[var(--ink)] tabular-nums">
-                  {stats ? stats.promiseCount : "—"}
-                </div>
-                <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">Live on chain 56</div>
-              </div>
-
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 p-4">
-                <div className="text-xs text-[var(--ink-muted)]">Open Escrowed Stake</div>
-                <div className="mt-1.5 font-mono text-2xl font-semibold text-[var(--ink)] tabular-nums">
-                  {stats ? formatAmount(stats.totalOpenStake) : "—"}
-                </div>
-                <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">0-stake optional</div>
-              </div>
-
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 p-4">
-                <div className="text-xs text-[var(--ink-muted)]">Min Bonded Credit</div>
-                <div className="mt-1.5 font-mono text-2xl font-semibold text-[var(--accent)] tabular-nums">
-                  {stats ? formatAmount(stats.minBond) : "0.001"}
-                </div>
-                <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">Counts for bondedKept</div>
-              </div>
-
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/95 p-4">
-                <div className="text-xs text-[var(--ink-muted)]">Owner Powers</div>
-                <div className="mt-1.5 font-mono text-2xl font-semibold text-[var(--positive)] tabular-nums">
-                  None
-                </div>
-                <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">No pause · No upgrade</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Interactive Workspace */}
-      <main className="mx-auto max-w-6xl px-4 pt-8 sm:px-6">
-        {rpcError && (
-          <div className="mb-6 rounded-xl border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-3 text-xs text-[var(--danger)]">
-            RPC notice: {rpcError}
-          </div>
-        )}
-
-        {/* Workspace Tab Navigation */}
-        <div
-          role="tablist"
-          aria-label="Oathbound workspace views"
-          className="mb-6 inline-flex w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 sm:w-auto"
-        >
-          {(
-            [
-              { id: "declare", label: "Declare Promise" },
-              { id: "ledger", label: `Live Ledger${stats ? ` (${stats.promiseCount})` : ""}` },
-              { id: "reputation", label: "Reputation Lookup" },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === item.id}
-              onClick={() => setTab(item.id)}
-              className={`flex-1 rounded-lg px-4 py-2 text-xs font-semibold transition-colors sm:flex-initial sm:text-sm cursor-pointer ${
-                tab === item.id
-                  ? "bg-[var(--surface-subtle)] text-[var(--ink)] shadow-xs"
-                  : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
-              }`}
+        <AnimatePresence mode="wait">
+          {view === "landing" ? (
+            <motion.div
+              key="landing"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.28, ease: EASE }}
             >
-              {item.label}
-            </button>
-          ))}
-        </div>
+              <LandingPage stats={stats} onLaunchApp={handleLaunchApp} />
+            </motion.div>
+          ) : (
+            <motion.main
+              key="app"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.28, ease: EASE }}
+              className="mx-auto max-w-6xl px-4 pt-8 sm:px-6"
+            >
+              {/* Compact App Subheader */}
+              <div className="mb-6 flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-end">
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectView("landing")}
+                    className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>Back to Overview</span>
+                  </button>
+                  <h1 className="text-2xl font-semibold tracking-tight text-[var(--ink)]">
+                    Oathbound Console
+                  </h1>
+                  <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+                    Interact directly with the verified PromiseBond and AgentReputation contracts on chain 56.
+                  </p>
+                </div>
 
-        {/* Active Panel */}
-        {tab === "declare" && (
-          <DeclarePanel
-            wallet={wallet}
-            stats={stats}
-            onSuccess={refresh}
-            onJumpToLedger={() => setTab("ledger")}
-          />
-        )}
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+                    <span className="text-[var(--ink-muted)]">Promises: </span>
+                    <span className="font-mono font-semibold text-[var(--ink)] tabular-nums">
+                      {stats ? stats.promiseCount : "0"}
+                    </span>
+                  </div>
+                  <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+                    <span className="text-[var(--ink-muted)]">Escrowed: </span>
+                    <span className="font-mono font-semibold text-[var(--ink)] tabular-nums">
+                      {stats ? formatAmount(stats.totalOpenStake) : "0"}
+                    </span>
+                  </div>
+                  <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+                    <span className="text-[var(--ink-muted)]">Min bond: </span>
+                    <span className="font-mono font-semibold text-[var(--accent)] tabular-nums">
+                      {stats ? formatAmount(stats.minBond) : "0.001"}
+                    </span>
+                  </div>
+                </div>
+              </div>
 
-        {tab === "ledger" && (
-          <LedgerPanel
-            wallet={wallet}
-            stats={stats}
-            promises={promises}
-            loading={loading}
-            refreshing={refreshing}
-            onRefresh={refresh}
-            onInspectAddress={handleInspectAddress}
-            onJumpToDeclare={() => setTab("declare")}
-          />
-        )}
+              {rpcError && (
+                <div className="mb-6 rounded-xl border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-4 py-3 text-xs text-[var(--danger)]">
+                  RPC notice: {rpcError}
+                </div>
+              )}
 
-        {tab === "reputation" && (
-          <ReputationPanel
-            initialAddress={inspectAddr}
-            connectedAddress={wallet.address}
-            promises={promises}
-            fetchAgentProfile={fetchAgentProfile}
-          />
-        )}
+              {/* Workspace Tab Navigation with sliding spring indicator */}
+              <div
+                role="tablist"
+                aria-label="Oathbound workspace views"
+                className="mb-6 inline-flex w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 sm:w-auto"
+              >
+                {(
+                  [
+                    { id: "declare", label: "Declare Promise" },
+                    { id: "ledger", label: `Live Ledger (${stats ? stats.promiseCount : 0})` },
+                    { id: "reputation", label: "Reputation Lookup" },
+                  ] as const
+                ).map((item) => {
+                  const active = tab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setTab(item.id)}
+                      className={`relative flex-1 rounded-lg px-4 py-2 text-xs font-semibold transition-colors sm:flex-initial sm:text-sm cursor-pointer ${
+                        active ? "text-[var(--ink)]" : "text-[var(--ink-secondary)] hover:text-[var(--ink)]"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="workspace-tab-pill"
+                          transition={{ type: "spring", stiffness: 450, damping: 34 }}
+                          className="absolute inset-0 rounded-lg bg-[var(--surface-subtle)]"
+                        />
+                      )}
+                      <span className="relative z-10">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-        {/* Lifecycle rules strip */}
-        <section className="mt-10 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
-              <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
-              <span>1. Agent ID Gated</span>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              Both promiser and counterparty must hold a soulbound SPACE ID Agent ID (<code className="font-mono text-[var(--ink)]">balanceOf &gt; 0</code>) on chain 56. Self-promises revert.
-            </p>
-          </div>
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
-              <FileCheck2 className="h-3.5 w-3.5 text-[var(--positive)]" />
-              <span>2. Next-Block Attest</span>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              Counterparty attests in a later block on or before the deadline. Stake returns directly (or defers to pull-claim if a contract rejects), and reputation updates permanently.
-            </p>
-          </div>
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
-              <Shield className="h-3.5 w-3.5 text-[var(--danger)]" />
-              <span>3. Permissionless Burn</span>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
-              Past the deadline with no attestation, anyone may call <code className="font-mono text-[var(--ink)]">expire()</code>. Any stake burns to <code className="font-mono text-[var(--ink)]">0x…dEaD</code> — zero third-party transfers.
-            </p>
-          </div>
-        </section>
-      </main>
+              {/* Active Panel with smooth crossfade */}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={tab}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.22, ease: EASE }}
+                >
+                  {tab === "declare" && (
+                    <DeclarePanel
+                      wallet={wallet}
+                      stats={stats}
+                      onSuccess={refresh}
+                      onJumpToLedger={() => setTab("ledger")}
+                    />
+                  )}
 
-      <ProtocolFooter />
-    </div>
+                  {tab === "ledger" && (
+                    <LedgerPanel
+                      wallet={wallet}
+                      stats={stats}
+                      promises={promises}
+                      loading={loading}
+                      refreshing={refreshing}
+                      onRefresh={refresh}
+                      onInspectAddress={handleInspectAddress}
+                      onJumpToDeclare={() => setTab("declare")}
+                    />
+                  )}
+
+                  {tab === "reputation" && (
+                    <ReputationPanel
+                      initialAddress={inspectAddr}
+                      connectedAddress={wallet.address}
+                      promises={promises}
+                      fetchAgentProfile={fetchAgentProfile}
+                    />
+                  )}
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Lifecycle rules strip */}
+              <section className="mt-10 grid gap-4 sm:grid-cols-3">
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
+                    <Sparkles className="h-3.5 w-3.5 text-[var(--accent)]" />
+                    <span>1. Agent ID Gated</span>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    Both promiser and counterparty must hold a soulbound SPACE ID Agent ID (<code className="font-mono text-[var(--ink)]">balanceOf &gt; 0</code>) on chain 56. Self-promises revert.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
+                    <FileCheck2 className="h-3.5 w-3.5 text-[var(--positive)]" />
+                    <span>2. Next-Block Attest</span>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    Counterparty attests in a later block on or before the deadline. Stake returns directly (or defers to pull-claim if a contract rejects), and reputation updates permanently.
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--ink)]">
+                    <Shield className="h-3.5 w-3.5 text-[var(--danger)]" />
+                    <span>3. Permissionless Burn</span>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                    Past the deadline with no attestation, anyone may call <code className="font-mono text-[var(--ink)]">expire()</code>. Any stake burns to <code className="font-mono text-[var(--ink)]">0x...dEaD</code> with zero third-party transfers.
+                  </p>
+                </div>
+              </section>
+            </motion.main>
+          )}
+        </AnimatePresence>
+
+        <ProtocolFooter />
+      </div>
+    </MotionConfig>
   );
 }
+
 export default App;

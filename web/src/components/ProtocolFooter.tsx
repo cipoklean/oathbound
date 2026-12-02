@@ -24,7 +24,7 @@ export function ProtocolFooter() {
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-2">
           {/* Agentic Wallet Skill */}
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
                 <Terminal className="h-4 w-4 text-[var(--accent)]" />
@@ -57,7 +57,7 @@ export function ProtocolFooter() {
           </div>
 
           {/* Canonical Verified Contracts */}
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-sm font-semibold text-[var(--ink)]">
                 <Lock className="h-4 w-4 text-[var(--accent)]" />
@@ -105,7 +105,7 @@ export function ProtocolFooter() {
         {/* Bottom bar */}
         <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center">
           <p>
-            Oathbound — immutable promise-bond contracts on chain 56. Bonds are strictly at-risk collateral; no yield, no admin keys, no third-party transfers.
+            Oathbound: immutable promise-bond contracts on chain 56. Bonds are strictly at-risk collateral with no yield, no admin keys, and no third-party transfers.
           </p>
           <div className="flex items-center gap-4">
             <a
