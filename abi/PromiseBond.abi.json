@@ -1,51 +1,646 @@
-
-╭-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------╮
-| Type        | Signature                                                                                  | Selector                                                           |
-+===============================================================================================================================================================================+
-| event       | PromiseAttested(uint256,address,address)                                                   | 0x57dfd97d457d3e5a270ac268e9dd54d426ff47831a114975bb6fe77124cf5e3e |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| event       | PromiseDeclared(uint256,address,address,bytes32,uint64,uint256)                            | 0x853312488361e93506201441fd61822c60cd4974609139aee51065e6904377de |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| event       | PromiseExpired(uint256,address,uint256)                                                    | 0x4cd2f53eaf9b000250d3b135bbb60fe3f5f8c992e06fcc5a96e22b972c527571 |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | CounterpartyNotAgentIdHolder(address)                                                      | 0xaec84fb3                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | DeadlineInPast()                                                                           | 0xbec00580                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | DeadlineNotPassed(uint256)                                                                 | 0x336d9e17                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | DeadlinePassed(uint256)                                                                    | 0xbfb22adf                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | InvalidPromise(uint256)                                                                    | 0x70cb5938                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | NotAgentIdHolder(address)                                                                  | 0xe89f8179                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | NotCounterparty(address)                                                                   | 0x502629f1                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | PromiseNotOpen(uint256)                                                                    | 0xac6d9d26                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | Reentrant()                                                                                | 0xed3ba6a6                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | SelfPromise()                                                                              | 0xe9aa1542                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | TransferFailed()                                                                           | 0x90b8ec18                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | agentId() view returns (IAgentIDRegistry)                                                  | 0xe84f43b7                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | attest(uint256) nonpayable                                                                 | 0x4af6ffc2                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | declarePromise(bytes32,address,uint64) payable returns (uint256)                           | 0x012bd48b                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | expire(uint256) nonpayable                                                                 | 0xbf81bf43                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | getPromise(uint256) view returns (PromiseBond.Promise)                                     | 0xf7208593                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | promiseCount() view returns (uint256)                                                      | 0x22261431                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | promises(uint256) view returns (address,uint64,address,PromiseBond.Status,bytes32,uint256) | 0x1f06c859                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | reputation() view returns (AgentReputation)                                                | 0xc52164c6                                                         |
-|-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------|
-| constructor | constructor(address) nonpayable                                                            |                                                                    |
-╰-------------+--------------------------------------------------------------------------------------------+--------------------------------------------------------------------╯
-
+[
+  {
+    "type": "constructor",
+    "inputs": [
+      {
+        "name": "agentId_",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "MAX_DEADLINE",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MIN_BOND",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "MIN_DEADLINE",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "agentId",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract IAgentIDRegistry"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "attest",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "burnSurplus",
+    "inputs": [],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "claimRefund",
+    "inputs": [
+      {
+        "name": "recipient",
+        "type": "address",
+        "internalType": "address payable"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "declarePromise",
+    "inputs": [
+      {
+        "name": "taskHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "counterparty",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "deadline",
+        "type": "uint64",
+        "internalType": "uint64"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "payable"
+  },
+  {
+    "type": "function",
+    "name": "expire",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "getPromise",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "tuple",
+        "internalType": "struct PromiseBond.Promise",
+        "components": [
+          {
+            "name": "promiser",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "deadline",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "counterparty",
+            "type": "address",
+            "internalType": "address"
+          },
+          {
+            "name": "status",
+            "type": "uint8",
+            "internalType": "enum PromiseBond.Status"
+          },
+          {
+            "name": "createdBlock",
+            "type": "uint64",
+            "internalType": "uint64"
+          },
+          {
+            "name": "taskHash",
+            "type": "bytes32",
+            "internalType": "bytes32"
+          },
+          {
+            "name": "stake",
+            "type": "uint256",
+            "internalType": "uint256"
+          }
+        ]
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "pendingRefunds",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "promiseCount",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "promises",
+    "inputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "promiser",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "deadline",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "counterparty",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "status",
+        "type": "uint8",
+        "internalType": "enum PromiseBond.Status"
+      },
+      {
+        "name": "createdBlock",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "taskHash",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      },
+      {
+        "name": "stake",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "reputation",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract AgentReputation"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "totalOpenStake",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "totalPendingRefunds",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "usedTaskHash",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "",
+        "type": "bytes32",
+        "internalType": "bytes32"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "event",
+    "name": "PromiseAttested",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "promiser",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "counterparty",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "stakeRefunded",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "PromiseDeclared",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "promiser",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "counterparty",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "taskHash",
+        "type": "bytes32",
+        "indexed": false,
+        "internalType": "bytes32"
+      },
+      {
+        "name": "deadline",
+        "type": "uint64",
+        "indexed": false,
+        "internalType": "uint64"
+      },
+      {
+        "name": "stake",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "PromiseExpired",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "promiser",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "counterparty",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "stakeBurned",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "RefundClaimed",
+    "inputs": [
+      {
+        "name": "promiser",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "recipient",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "RefundDeferred",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "indexed": true,
+        "internalType": "uint256"
+      },
+      {
+        "name": "promiser",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "amount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "SurplusBurned",
+    "inputs": [
+      {
+        "name": "amount",
+        "type": "uint256",
+        "indexed": false,
+        "internalType": "uint256"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "CounterpartyNotAgentIdHolder",
+    "inputs": [
+      {
+        "name": "account",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "DeadlineNotPassed",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "DeadlinePassed",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "DeadlineTooFar",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "DeadlineTooSoon",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "DuplicateTaskHash",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "EmptyTaskHash",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "InvalidPromise",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "InvalidRegistry",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NoSurplus",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "NotAgentIdHolder",
+    "inputs": [
+      {
+        "name": "account",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NotCounterparty",
+    "inputs": [
+      {
+        "name": "account",
+        "type": "address",
+        "internalType": "address"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "NothingToClaim",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "PromiseNotOpen",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "Reentrant",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "SameBlockAttest",
+    "inputs": [
+      {
+        "name": "promiseId",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ]
+  },
+  {
+    "type": "error",
+    "name": "SelfPromise",
+    "inputs": []
+  },
+  {
+    "type": "error",
+    "name": "TransferFailed",
+    "inputs": []
+  }
+]

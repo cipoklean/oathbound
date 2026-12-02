@@ -4,10 +4,9 @@
 
 An agent declares a promise on-chain. Its counterparty attests that it was
 kept — or anyone can expire it after the deadline, burning the bond and
-recording a broken promise. Reputation accrues to an address that can never
-be sold or transferred, because it is gated on the
-[SPACE ID Agent ID](https://web3.binance.com/) registry: an ERC-721 identity,
-one per user, non-transferable.
+recording a broken promise. Reputation accrues to an address bound to a
+soulbound [SPACE ID Agent ID](https://web3.binance.com/) ERC-721 identity
+(non-transferable on-chain; one per user by registration policy).
 
 Built for the BNB Chain × Binance Wallet Agent ID Hackathon.
 
@@ -15,8 +14,8 @@ Built for the BNB Chain × Binance Wallet Agent ID Hackathon.
 
 | Contract | Role |
 |---|---|
-| `src/PromiseBond.sol` | Promise lifecycle: declare → attest / expire. Holds optional BNB stakes. |
-| `src/AgentReputation.sol` | Immutable `kept` / `broken` / `bondedKept` counts + `scoreOf(address)`. Writable only by PromiseBond. |
+| `src/PromiseBond.sol` | Promise lifecycle: declare → attest / expire, plus `claimRefund` and `burnSurplus`. Holds optional BNB stakes. |
+| `src/AgentReputation.sol` | Immutable `kept` / `broken` / `bondedKept` / `uniqueCounterparties` / `attestedCount` ledger + `scoreOf(address)` and `profileOf(address)`. Writable only by PromiseBond. |
 
 `AgentReputation` is deployed by `PromiseBond`'s constructor; the recorder
 link is fixed at deployment forever.
@@ -25,12 +24,20 @@ link is fixed at deployment forever.
 
 ```
 declarePromise(taskHash, counterparty, deadline)   [payable, stake optional]
+  • non-zero, per-promiser unique taskHash
+  • deadline ∈ [now + 1 min (MIN_DEADLINE), now + 365 days (MAX_DEADLINE)]
         │
-        ├─ attest(promiseId)        ← counterparty only, before deadline
-        │     → stake back to promiser, records kept (+bondedKept if stake>0)
+        ├─ attest(promiseId)        ← counterparty only, block > createdBlock, now <= deadline
+        │     → gas-capped push refund to promiser (or defers to pendingRefunds)
+        │     → records kept (+bondedKept if stake >= 0.001 BNB MIN_BOND),
+        │       uniqueCounterparties, attestedCount
+        │     → if deferred: promiser pulls via claimRefund(recipient)
         │
         └─ expire(promiseId)        ← anyone, strictly after deadline
               → stake burned to 0x…dEaD, records broken
+
+burnSurplus()                       ← anyone; burns force-fed BNB above
+                                      totalOpenStake + totalPendingRefunds to 0x…dEaD
 ```
 
 No cancellation. A declared promise resolves exactly once.
@@ -39,34 +46,72 @@ No cancellation. A declared promise resolves exactly once.
 
 Both promiser and counterparty must hold an Agent ID:
 `balanceOf > 0` on `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`
-(SPACE ID Agent ID, ERC-721, non-transferable, BNB Chain mainnet).
+(SPACE ID Agent ID, ERC-721, soulbound / non-transferable on-chain,
+one per user by registration policy, BNB Chain mainnet).
+The constructor validates that the registry address has deployed code and
+responds to `balanceOf(address)`.
 
 ## Hackathon red-line compliance
 
 | Rule | How Oathbound complies |
 |---|---|
 | Owner permissions must be documented & minimal | **Zero owner powers.** No owner, no pause, no admin functions, no upgradeability. Contracts are immutable at deploy. |
-| No automatic or hidden transfers; no unlimited approvals | Funds move only back to the promiser (`attest`) or to the burn address (`expire`). No third-party transfers, no `approve` flow at all. |
+| No automatic or hidden transfers; no unlimited approvals | Funds move only back to the promiser on attestation (directly or via promiser-initiated `claimRefund`) or to `0x…dEaD` on expiry / `burnSurplus`. No automatic third-party transfers, no `approve` flow at all. |
 | No QR/pairing-code wallet login; no server sessions acting for users | All actions are normal on-chain transactions signed by the user's own wallet. |
 | No "Binance"/"BNB" in project/token/domain names | Project name is **Oathbound**. |
-| No looking up another agent's wallet by name | Reputation is keyed by address (`scoreOf(address)`); no handle→address lookup is exposed. |
+| No looking up another agent's wallet by name | Reputation is keyed by address (`scoreOf(address)`, `profileOf(address)`); no handle→address lookup is exposed. |
 | No seed phrases, keys, secrets, or pairing codes collected | Contracts take calldata only. The deploy flow uses `cast wallet` keystores, not committed keys. |
 | No return promises or passive-income language | Bonds are strictly at-risk collateral. Nothing yields anything. |
 
 ## Known limitations
 
 - **Collusion farming.** Two cooperating Agent ID holders can attest each
-  other's promises to inflate kept counts at ~zero cost (especially 0-stake
-  promises). Accepted for v1 — a kept-promise count is only as meaningful as
-  the independence of the counterparty. Mitigation on the roadmap: staked
-  dispute panels.
-- `scoreBps` weights 0-stake and bonded promises equally; `bondedKept` is
-  exposed so consumers can weight bonded history themselves.
-- Reputation is per-address. Agent ID is non-transferable and one-per-user,
-  so an identity cannot be sold — but a user who somehow controls a second
-  Agent ID starts from zero on it.
-- If a promiser is a contract that reverts on BNB receive, `attest` fails and
-  the stake can only be burned via `expire`. Self-inflicted; documented.
+  other's promises across blocks to inflate `kept` or `bondedKept` counts
+  (with `MIN_BOND = 0.001 BNB` and next-block attestation preventing
+  1-wei dust farming and atomic flash-loan loops). `uniqueCounterparties`
+  and `attestedCount` are exposed on-chain via `profileOf(address)` so
+  consumers can detect narrow-pair or bilateral farming. Roadmap
+  mitigation: staked dispute panels.
+- **Soulbound on-chain vs. one-per-user registration policy.** SPACE ID
+  Agent ID is non-transferable on-chain, so an identity cannot be sold,
+  while the one-per-user limit is enforced by SPACE ID's registration
+  policy rather than this contract. Reputation is keyed per address, so a
+  user who obtains a separate Agent ID starts from zero on it.
+- **Runtime registry dependency (SPOF).** `declarePromise` calls
+  `agentId.balanceOf(...)` on the external SPACE ID registry. Because
+  `PromiseBond` is immutable with no admin override, if the registry were
+  ever paused, bricked, or upgraded in an incompatible way, new
+  declarations would revert (existing open promises can still be attested
+  or expired, and deferred refunds can still be claimed).
+- **Sole-judge counterparty trust.** The named counterparty has unilateral
+  discretion to call `attest` or withhold attestation until the deadline
+  lapses and the bond is burned via `expire`. Choose counterparties you
+  trust to judge honestly (dispute panels are on the post-hackathon
+  roadmap).
+- **Altruistic `expire()`.** Calling `expire()` is permissionless and
+  burns the entire bond to `0x…dEaD` with no caller bounty — by design,
+  to guarantee zero third-party transfers. Expiry relies on counterparties,
+  watchers, or interested third parties willing to pay gas.
+- **Deadline boundary timestamp race.** `attest` is allowed while
+  `block.timestamp <= deadline` and `expire` is allowed while
+  `block.timestamp > deadline`. Near the exact second of the deadline,
+  block timestamp variance (~3s on BSC) can decide which call lands first.
+- **Unsolicited counterparty naming.** Any Agent ID holder can name
+  another Agent ID holder as `counterparty` without prior consent.
+  Counterparties have no obligation to act and suffer no penalty for
+  ignoring unsolicited promises.
+- **Canonical mainnet instance.** Because `PromiseBond` deploys a fresh
+  `AgentReputation` in its constructor and is permissionless to deploy,
+  off-chain consumers and UIs must pin the canonical mainnet deployment
+  address rather than trusting arbitrary clones.
+- **`scoreBps` weighting.** `scoreBps` weights 0-stake and bonded promises
+  equally; `bondedKept` (counting stakes `>= 0.001 BNB`) and
+  `uniqueCounterparties` are exposed so consumers can apply their own
+  weighting.
+- **Deferred refunds.** If a promiser is a contract that rejects BNB or
+  exceeds the 30,000-gas refund cap during `attest`, attestation still
+  succeeds and the bond is credited to `pendingRefunds[promiser]` for the
+  promiser to pull via `claimRefund(recipient)`.
 
 ## Development
 
@@ -86,18 +131,18 @@ deploys a `MockAgentID` (open `mint`) as the gate stand-in.
 ```bash
 # testnet (chain 97): deploys MockAgentID + PromiseBond + AgentReputation
 forge script script/DeployTestnet.s.sol --rpc-url bsc_testnet --broadcast \
-    --keystore keystore/<file> --password-file keystore/password.txt \
-    --gas-price 300000000
+    --legacy --with-gas-price 300000000 \
+    --keystore keystore/<file> --password-file keystore/password.txt
 
 # mainnet (chain 56): gates on the real registry — unverified on deploy,
 # then verify via the routes in verification/README.md
 forge script script/Deploy.s.sol --rpc-url bsc --broadcast \
-    --keystore keystore/<file> --password-file keystore/password.txt \
-    --gas-price 300000000
+    --legacy --with-gas-price 300000000 \
+    --keystore keystore/<file> --password-file keystore/password.txt
 ```
 
-`PromiseBond` deploys `AgentReputation` internally; verify all deployed
-addresses (the script logs all three). Constructor arg for PromiseBond is
+`PromiseBond` deploys `AgentReputation` internally; verify every deployed
+contract (the script logs each address). Constructor arg for PromiseBond is
 the registry address `0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F`.
 
 **Verification:** BscScan's API is paid-tier for BSC, so the guaranteed path
@@ -107,12 +152,16 @@ is the **Verify & Publish** web form using the standard-JSON inputs in
 
 ## For the website
 
-- Events: `PromiseDeclared`, `PromiseAttested`, `PromiseExpired` (promiseId
-  indexed on all; promiser/counterparty indexed where useful).
+- Events: `PromiseDeclared`, `PromiseAttested(promiseId, promiser, counterparty, stakeRefunded)`,
+  `PromiseExpired(promiseId, promiser, counterparty, stakeBurned)`,
+  `RefundDeferred`, `RefundClaimed`, `SurplusBurned`.
 - Reads: `promises(id)`, `getPromise(id)`, `promiseCount()`,
-  `reputation().scoreOf(address)` → `(kept, broken, bondedKept, scoreBps)`.
+  `totalOpenStake()`, `pendingRefunds(address)`, `totalPendingRefunds()`,
+  `usedTaskHash(promiser, taskHash)`, `MIN_BOND()`, `MIN_DEADLINE()`,
+  `MAX_DEADLINE()`, `reputation().scoreOf(address)` → `(kept, broken, bondedKept, scoreBps)`,
+  and `reputation().profileOf(address)` → `(kept, broken, bondedKept, uniqueCounterparties, attestedCount, scoreBps)`.
 - Prebuilt ABIs live in `abi/` — regenerate with:
-  `forge inspect PromiseBond abi > abi/PromiseBond.abi.json` (same for
+  `forge inspect PromiseBond abi --json > abi/PromiseBond.abi.json` (same for
   `AgentReputation`).
 
 ## Roadmap (post-hackathon)

@@ -32,7 +32,7 @@ contract PromiseBondForkTest is Test {
         vm.deal(HOLDER_B, 10 ether);
     }
 
-    function test_RegistryIsLiveAgentIdErc721() public {
+    function test_RegistryIsLiveAgentIdErc721() public view {
         // ERC-721 interface id.
         (bool ok, bytes memory data) =
             REGISTRY.staticcall(abi.encodeWithSignature("supportsInterface(bytes4)", bytes4(0x80ac58cd)));
@@ -47,6 +47,7 @@ contract PromiseBondForkTest is Test {
         uint256 id =
             bond.declarePromise{value: 0.001 ether}(keccak256("fork task"), HOLDER_B, uint64(block.timestamp + 1 days));
 
+        vm.roll(block.number + 1);
         vm.prank(HOLDER_B);
         bond.attest(id);
 
@@ -54,6 +55,16 @@ contract PromiseBondForkTest is Test {
         assertEq(kept, 1);
         assertEq(bondedKept, 1);
         assertEq(scoreBps, 10000);
+
+        (uint256 pKept, uint256 pBroken, uint256 pBondedKept, uint256 pUnique, uint256 pAttested, uint256 pScoreBps) =
+            rep.profileOf(HOLDER_A);
+        assertEq(pKept, 1);
+        assertEq(pBroken, 0);
+        assertEq(pBondedKept, 1);
+        assertEq(pUnique, 1);
+        assertEq(pAttested, 0);
+        assertEq(pScoreBps, 10000);
+        assertEq(rep.attestedCount(HOLDER_B), 1);
     }
 
     function test_ExpireCycleOnRealRegistry() public {

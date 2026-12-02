@@ -8,11 +8,13 @@ standard-JSON inputs in this directory.
 
 ### BSC testnet (chain 97)
 
+Hardened post-audit deployment (smoke-tested end to end on chain 97):
+
 | Contract | Address | BscScan | Sourcify |
 |---|---|---|---|
-| PromiseBond | `0xBE023BD129711301732Bb94A15F09b71A93ac27C` | web form needed | exact_match |
-| AgentReputation | `0x9A22577ce6C24bb0f8dD1aBB41A789E0411900aa` | web form needed | exact_match |
-| MockAgentID (gate stand-in) | `0x50dB8293aAbB6058882d3f3410BC76Ff44306a76` | web form needed | exact_match |
+| PromiseBond | `0xb882A0f258043bDb381751BbdA4FE49fA6044285` | web form needed | exact_match |
+| AgentReputation | `0x49fBF6621Eb5160cfb0C7ffE518415662b63f496` | web form needed | exact_match |
+| MockAgentID (gate stand-in) | `0xc72c9e7EC9B5388BB595c3AE7BD1D75b74864aD3` | web form needed | exact_match |
 
 Deployer (throwaway): `0xb999CFcD4CE07976Eb8B4e2f29045A60dcCB44D7`
 
@@ -32,7 +34,7 @@ _Not deployed yet — see PLAN.md gate._
 
 | Contract | Args |
 |---|---|
-| PromiseBond **testnet** | `00000000000000000000000050db8293aabb6058882d3f3410bc76ff44306a76` (MockAgentID address) |
+| PromiseBond **testnet** | `000000000000000000000000c72c9e7ec9b5388bb595c3ae7bd1d75b74864ad3` (MockAgentID address) |
 | PromiseBond **mainnet** | `00000000000000000000000060b9262456de011f7d15a54cdd8c48baaa8b022f` (real Agent ID registry) |
 | AgentReputation | none |
 | MockAgentID | none |

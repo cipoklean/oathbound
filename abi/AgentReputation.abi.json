@@ -1,27 +1,296 @@
-
-╭-------------+-----------------------------------------------------------------+--------------------------------------------------------------------╮
-| Type        | Signature                                                       | Selector                                                           |
-+====================================================================================================================================================+
-| event       | BrokenRecorded(address)                                         | 0xdec8e0aa7c79229ea02956d399c468d7e95b5c7317dd6a15509f7c5c18035c31 |
-|-------------+-----------------------------------------------------------------+--------------------------------------------------------------------|
-| event       | KeptRecorded(address,bool)                                      | 0x755104e3b6a64278e569d110477108dd88ccbab461c7a2deb92fe5ccaae56553 |
-|-------------+-----------------------------------------------------------------+--------------------------------------------------------------------|
-| error       | OnlyBondContract()                                              | 0x6956b028                                                         |
-|-------------+-----------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | bondContract() view returns (address)                           | 0xe7004a7a                                                         |
-|-------------+-----------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | bondedKept(address) view returns (uint256)                      | 0xe05b96f5                                                         |
-|-------------+-----------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | broken(address) view returns (uint256)                          | 0x11842199                                                         |
-|-------------+-----------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | kept(address) view returns (uint256)                            | 0x10271f32                                                         |
-|-------------+-----------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | recordBroken(address) nonpayable                                | 0x11ab867c                                                         |
-|-------------+-----------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | recordKept(address,bool) nonpayable                             | 0x2dc55ab3                                                         |
-|-------------+-----------------------------------------------------------------+--------------------------------------------------------------------|
-| function    | scoreOf(address) view returns (uint256,uint256,uint256,uint256) | 0x133af456                                                         |
-|-------------+-----------------------------------------------------------------+--------------------------------------------------------------------|
-| constructor | constructor() nonpayable                                        |                                                                    |
-╰-------------+-----------------------------------------------------------------+--------------------------------------------------------------------╯
-
+[
+  {
+    "type": "constructor",
+    "inputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "attestedCount",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "bondContract",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "bondedKept",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "broken",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "hasKeptWith",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "kept",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "profileOf",
+    "inputs": [
+      {
+        "name": "agent",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "kept_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "broken_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "bondedKept_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "uniqueCounterparties_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "attestedCount_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "scoreBps",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "recordBroken",
+    "inputs": [
+      {
+        "name": "agent",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "recordKept",
+    "inputs": [
+      {
+        "name": "agent",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "counterparty",
+        "type": "address",
+        "internalType": "address"
+      },
+      {
+        "name": "bonded",
+        "type": "bool",
+        "internalType": "bool"
+      }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "scoreOf",
+    "inputs": [
+      {
+        "name": "agent",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "kept_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "broken_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "bondedKept_",
+        "type": "uint256",
+        "internalType": "uint256"
+      },
+      {
+        "name": "scoreBps",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
+    "name": "uniqueCounterparties",
+    "inputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "address"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "",
+        "type": "uint256",
+        "internalType": "uint256"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "event",
+    "name": "BrokenRecorded",
+    "inputs": [
+      {
+        "name": "agent",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "event",
+    "name": "KeptRecorded",
+    "inputs": [
+      {
+        "name": "agent",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "counterparty",
+        "type": "address",
+        "indexed": true,
+        "internalType": "address"
+      },
+      {
+        "name": "bonded",
+        "type": "bool",
+        "indexed": false,
+        "internalType": "bool"
+      }
+    ],
+    "anonymous": false
+  },
+  {
+    "type": "error",
+    "name": "OnlyBondContract",
+    "inputs": []
+  }
+]
