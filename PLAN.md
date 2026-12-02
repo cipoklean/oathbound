@@ -158,8 +158,14 @@ Ship the ABI so the site can render live promises and scores.
   - PromiseBond `0xb882A0f258043bDb381751BbdA4FE49fA6044285`
   - AgentReputation `0x49fBF6621Eb5160cfb0C7ffE518415662b63f496`
   - Sourcify: all three `exact_match`. BscScan: std-JSON inputs + settings + constructor args in `verification/`.
-- [ ] Mainnet deploy + BscScan verify — commands in README; **do not run
-  until user funds a fresh mainnet deployer and says go.**
+- [x] **Mainnet deploy (chain 56)** — tx `0x9aafdc17d6405059a814c8b5f047827fc01e8765651435bd8fe940d90b92ab10`, block 137002722:
+  - PromiseBond `0x68b00E4F870d85Bb559d4A8fd3F602dc4c2c36e2` (**canonical**)
+  - AgentReputation `0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200` (**canonical**)
+  - Sourcify: both `exact_match`. Deployer: user-controlled `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655` (zero powers over contracts).
+- [ ] **BscScan verification** — user uploads `verification/*.standard-json.json`
+  via the Verify & Publish web form (hackathon requirement).
+- [ ] Agentic Wallet skill (point at the canonical mainnet instance only).
+- [ ] ≥30 real Agent ID holder interactions before 2026-12-09 08:00 UTC.
 
 ## Repo rules
 

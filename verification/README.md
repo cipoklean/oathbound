@@ -20,7 +20,17 @@ Deployer (throwaway): `0xb999CFcD4CE07976Eb8B4e2f29045A60dcCB44D7`
 
 ### BSC mainnet (chain 56)
 
-_Not deployed yet — see PLAN.md gate._
+Canonical deployment (tx `0x9aafdc17d6405059a814c8b5f047827fc01e8765651435bd8fe940d90b92ab10`, block 137002722):
+
+| Contract | Address | BscScan | Sourcify |
+|---|---|---|---|
+| PromiseBond | `0x68b00E4F870d85Bb559d4A8fd3F602dc4c2c36e2` | web form needed | exact_match |
+| AgentReputation | `0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200` | web form needed | exact_match |
+
+Deployer: `0x51b0228bd9B8BF78CEDB11Cb485BA9F80cCf4655` (holds no special powers — the contracts have zero owner functions).
+
+**These are the canonical mainnet instances.** UIs and integrators should pin
+these exact addresses; anyone can permissionlessly deploy lookalike instances.
 
 ## Compiler settings (for the BscScan form)
 

@@ -10,6 +10,20 @@ soulbound [SPACE ID Agent ID](https://web3.binance.com/) ERC-721 identity
 
 Built for the BNB Chain × Binance Wallet Agent ID Hackathon.
 
+## Canonical deployments
+
+**BSC mainnet (chain 56)** — pin these exact addresses; anyone can deploy lookalikes:
+
+| Contract | Address |
+|---|---|
+| PromiseBond | [`0x68b00E4F870d85Bb559d4A8fd3F602dc4c2c36e2`](https://bscscan.com/address/0x68b00E4F870d85Bb559d4A8fd3F602dc4c2c36e2) |
+| AgentReputation | [`0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200`](https://bscscan.com/address/0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200) |
+
+BSC testnet (chain 97, `MockAgentID` gate stand-in): PromiseBond
+`0xb882A0f258043bDb381751BbdA4FE49fA6044285`, AgentReputation
+`0x49fBF6621Eb5160cfb0C7ffE518415662b63f496`. Full verification details in
+`verification/README.md`.
+
 ## Contracts
 
 | Contract | Role |
