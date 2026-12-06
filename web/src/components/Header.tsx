@@ -26,12 +26,21 @@ export function Header({
   onInspectAddress,
 }: HeaderProps) {
   const [copied, setCopied] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const handleCopy = async () => {
     if (!wallet.address) return;
     if (await copyToClipboard(wallet.address)) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
+    }
+  };
+
+  const handleConnectClick = () => {
+    if (wallet.wallets.length > 1) {
+      setPickerOpen((o) => !o);
+    } else {
+      void wallet.connect();
     }
   };
 
@@ -112,17 +121,45 @@ export function Header({
           </button>
 
           {!wallet.address ? (
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.97 }}
-              onClick={wallet.connect}
-              disabled={wallet.connecting}
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 text-sm font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60 cursor-pointer"
-            >
-              <Wallet className="h-4 w-4" />
-              <span className="hidden sm:inline">{wallet.connecting ? "Connecting…" : "Connect Wallet"}</span>
-              <span className="sm:hidden">{wallet.connecting ? "…" : "Connect"}</span>
-            </motion.button>
+            <div className="relative">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.97 }}
+                onClick={handleConnectClick}
+                disabled={wallet.connecting}
+                className="inline-flex h-9 items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 text-sm font-medium text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60 cursor-pointer"
+              >
+                <Wallet className="h-4 w-4" />
+                <span className="hidden sm:inline">{wallet.connecting ? "Connecting…" : "Connect Wallet"}</span>
+                <span className="sm:hidden">{wallet.connecting ? "…" : "Connect"}</span>
+              </motion.button>
+
+              {pickerOpen && wallet.wallets.length > 1 && (
+                <div className="absolute right-0 mt-2 w-60 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1.5 shadow-lg">
+                  <div className="px-2.5 py-1.5 text-[11px] font-medium text-[var(--ink-muted)]">
+                    Select browser wallet
+                  </div>
+                  {wallet.wallets.map((w) => (
+                    <button
+                      key={w.id}
+                      type="button"
+                      onClick={() => {
+                        setPickerOpen(false);
+                        void wallet.connect(w.id);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--surface-subtle)] cursor-pointer"
+                    >
+                      {w.icon ? (
+                        <img src={w.icon} alt="" className="h-4 w-4 rounded" />
+                      ) : (
+                        <Wallet className="h-4 w-4 text-[var(--accent)]" />
+                      )}
+                      <span className="truncate">{w.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           ) : (
             <div className="flex items-center gap-1.5">
               {wallet.isWrongChain && (

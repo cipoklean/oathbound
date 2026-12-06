@@ -535,6 +535,40 @@ async function cmdBuildClaim(args) {
   };
 }
 
+async function cmdHolders() {
+  const count = Number(decUint(await ethCall(CONFIG.promiseBond, SEL.promiseCount), 0));
+  const activeHolders = new Set();
+  const namedCounterparties = new Set();
+  let open = 0;
+  let kept = 0;
+  let broken = 0;
+  for (let i = 0; i < count; i++) {
+    const res = await ethCall(CONFIG.promiseBond, SEL.getPromise + encUint(BigInt(i)));
+    const promiser = decAddress(res, 0).toLowerCase();
+    const counterparty = decAddress(res, 2).toLowerCase();
+    const statusIdx = Number(decUint(res, 3));
+    activeHolders.add(promiser);
+    namedCounterparties.add(counterparty);
+    if (statusIdx === 1) {
+      activeHolders.add(counterparty);
+      kept++;
+    } else if (statusIdx === 0) {
+      open++;
+    } else {
+      broken++;
+    }
+  }
+  return {
+    promiseBond: CONFIG.promiseBond,
+    promiseCount: count,
+    statusBreakdown: { open, kept, broken },
+    distinctInteractingHolders: activeHolders.size,
+    innovationAwardTarget: 30,
+    remainingToTarget: Math.max(0, 30 - activeHolders.size),
+    holders: Array.from(activeHolders).sort(),
+  };
+}
+
 function cmdHash(args) {
   const text = args._.join(" ") || args.task;
   if (!text) throw new Error("Usage: hash <task text>");
@@ -557,6 +591,9 @@ async function main() {
       break;
     case "stats":
       result = await cmdStats();
+      break;
+    case "holders":
+      result = await cmdHolders();
       break;
     case "hash":
       result = cmdHash(args);
@@ -583,6 +620,7 @@ async function main() {
               "profile <0xAddress>",
               "promise <promiseId>",
               "stats",
+              "holders",
               "hash <task text>",
               "build-declare --from <0xAddr> --counterparty <0xAddr> --task <text|0xBytes32> --deadline <24h|unix> [--stake <amount>]",
               "build-attest --from <0xAddr> --id <promiseId>",

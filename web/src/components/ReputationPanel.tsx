@@ -25,6 +25,7 @@ interface ReputationPanelProps {
 }
 
 const VERIFIED_HOLDERS: { label: string; address: Address }[] = [
+  { label: "Oathbound Maintainer", address: "0xC43BAC43119bA8cd14c0613695c9628e6DCFf763" },
   { label: "Verified Holder #1", address: "0xfEf9B24BC04c9F7308B47d62DAa95aa7Dcfdc7bF" },
   { label: "Verified Holder #2", address: "0xff0Db1546133af8EbA6272A09D3D397675F6f0d2" },
 ];

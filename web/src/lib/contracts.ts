@@ -8,6 +8,7 @@ export const CONTRACTS = {
   agentReputation: "0xa0F66aEBcA195F5D38C2dED98a31C9fAfba7B200" as Address,
   agentIdRegistry: "0x60B9262456dE011F7d15a54CdD8c48bAaa8B022F" as Address,
   burnAddress: "0x000000000000000000000000000000000000dEaD" as Address,
+  maintainerCounterparty: "0xC43BAC43119bA8cd14c0613695c9628e6DCFf763" as Address,
 } as const;
 
 export const LINKS = {

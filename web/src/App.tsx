@@ -17,7 +17,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function App() {
   const wallet = useWallet();
-  const { stats, promises, loading, refreshing, rpcError, refresh, fetchAgentProfile } = useOathbound();
+  const { stats, promises, distinctHolders, loading, refreshing, rpcError, refresh, fetchAgentProfile } = useOathbound();
 
   const [dark, setDark] = useState(true);
   const [view, setView] = useState<PageView>("landing");
@@ -68,7 +68,7 @@ export function App() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.28, ease: EASE }}
             >
-              <LandingPage stats={stats} onLaunchApp={handleLaunchApp} />
+              <LandingPage stats={stats} distinctHolders={distinctHolders} onLaunchApp={handleLaunchApp} />
             </motion.div>
           ) : (
             <motion.main

@@ -17,6 +17,7 @@ const STATUS_MAP: PromiseStatus[] = ["Open", "Kept", "Broken"];
 export function useOathbound() {
   const [stats, setStats] = useState<ProtocolStats | null>(null);
   const [promises, setPromises] = useState<OnChainPromise[]>([]);
+  const [distinctHolders, setDistinctHolders] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [rpcError, setRpcError] = useState<string | null>(null);
@@ -83,6 +84,7 @@ export function useOathbound() {
 
       if (countNum === 0) {
         setPromises([]);
+        setDistinctHolders(0);
       } else {
         // Fetch most recent 100 promises newest-first
         const start = Math.max(0, countNum - 100);
@@ -108,6 +110,12 @@ export function useOathbound() {
           taskHash: raw.taskHash,
           stake: raw.stake,
         }));
+        const unique = new Set<string>();
+        for (const p of mapped) {
+          unique.add(p.promiser.toLowerCase());
+          if (p.status === "Kept") unique.add(p.counterparty.toLowerCase());
+        }
+        setDistinctHolders(unique.size);
         setPromises(mapped);
       }
     } catch (err: unknown) {
@@ -167,6 +175,7 @@ export function useOathbound() {
   return {
     stats,
     promises,
+    distinctHolders,
     loading,
     refreshing,
     rpcError,

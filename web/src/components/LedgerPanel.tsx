@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   ExternalLink,
   Flame,
   Loader2,
@@ -11,9 +13,10 @@ import {
   Search,
   Undo2,
 } from "lucide-react";
-import { getAddress, isAddress, type Address } from "viem";
+import { encodeFunctionData, getAddress, isAddress, type Address } from "viem";
 import type { WalletState } from "../hooks/useWallet";
 import {
+  CHAIN_ID,
   CONTRACTS,
   decodeContractError,
   LINKS,
@@ -23,7 +26,7 @@ import {
   type PromiseStatus,
   type ProtocolStats,
 } from "../lib/contracts";
-import { formatAmount, formatDeadlineCountdown, formatUtcDate, shortAddr, shortHash } from "../lib/format";
+import { copyToClipboard, formatAmount, formatDeadlineCountdown, formatUtcDate, shortAddr, shortHash } from "../lib/format";
 
 interface LedgerPanelProps {
   wallet: WalletState;
@@ -55,7 +58,22 @@ export function LedgerPanel({
   const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
 
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [copiedId, setCopiedId] = useState<number | null>(null);
   const [claimBusy, setClaimBusy] = useState(false);
+
+  const handleCopyBaw = async (p: OnChainPromise, action: "attest" | "expire") => {
+    const inputData = encodeFunctionData({
+      abi: PROMISE_BOND_ABI,
+      functionName: action,
+      args: [BigInt(p.id)],
+    });
+    const fromAddr = action === "attest" ? p.counterparty : wallet.address ?? "<YOUR_WALLET>";
+    const cmd = `baw contract-call preview --binanceChainId ${CHAIN_ID} --from ${fromAddr} --to ${CONTRACTS.promiseBond} --value 0 --inputData ${inputData} --json`;
+    if (await copyToClipboard(cmd)) {
+      setCopiedId(p.id);
+      setTimeout(() => setCopiedId(null), 1600);
+    }
+  };
   const [claimRecipient, setClaimRecipient] = useState("");
   const [banner, setBanner] = useState<{ kind: "ok" | "err"; text: string; txHash?: string } | null>(null);
 
@@ -415,36 +433,58 @@ export function LedgerPanel({
                 {/* Contextual actions */}
                 <div className="flex shrink-0 items-center gap-2">
                   {p.status === "Open" && !countdown.expired && (
-                    <button
-                      type="button"
-                      disabled={!canAttest || isBusy}
-                      onClick={() => void runAction(p.id, "attest")}
-                      title={
-                        !wallet.address
-                          ? "Connect the counterparty wallet to attest"
-                          : !isCounterparty
-                            ? "Only the named counterparty can attest"
-                            : !isPastCreatedBlock
-                              ? "Wait 1 block after declaration"
-                              : "Attest that this promise was kept"
-                      }
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--positive)]/40 bg-[var(--positive-soft)] px-3.5 text-xs font-semibold text-[var(--positive)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                    >
-                      {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
-                      <span>{isCounterparty ? "Attest Kept" : "Awaiting Counterparty"}</span>
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        disabled={!canAttest || isBusy}
+                        onClick={() => void runAction(p.id, "attest")}
+                        title={
+                          !wallet.address
+                            ? "Connect the counterparty wallet to attest"
+                            : !isCounterparty
+                              ? "Only the named counterparty can attest"
+                              : !isPastCreatedBlock
+                                ? "Wait 1 block after declaration"
+                                : "Attest that this promise was kept"
+                        }
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--positive)]/40 bg-[var(--positive-soft)] px-3.5 text-xs font-semibold text-[var(--positive)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+                      >
+                        {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+                        <span>{isCounterparty ? "Attest Kept" : "Awaiting Counterparty"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyBaw(p, "attest")}
+                        title="Copy baw contract-call preview command to attest via Agentic Wallet CLI"
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)] cursor-pointer"
+                      >
+                        {copiedId === p.id ? <Check className="h-3 w-3 text-[var(--positive)]" /> : <Copy className="h-3 w-3" />}
+                        <span>baw</span>
+                      </button>
+                    </>
                   )}
 
                   {canExpire && (
-                    <button
-                      type="button"
-                      disabled={isBusy}
-                      onClick={() => void runAction(p.id, "expire")}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3.5 text-xs font-semibold text-[var(--danger)] transition-opacity hover:opacity-90 disabled:opacity-45 cursor-pointer"
-                    >
-                      {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Flame className="h-3.5 w-3.5" />}
-                      <span>Expire &amp; Burn</span>
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        disabled={isBusy}
+                        onClick={() => void runAction(p.id, "expire")}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3.5 text-xs font-semibold text-[var(--danger)] transition-opacity hover:opacity-90 disabled:opacity-45 cursor-pointer"
+                      >
+                        {isBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Flame className="h-3.5 w-3.5" />}
+                        <span>Expire &amp; Burn</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyBaw(p, "expire")}
+                        title="Copy baw contract-call preview command to expire via Agentic Wallet CLI"
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 text-[11px] font-medium text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--ink)] cursor-pointer"
+                      >
+                        {copiedId === p.id ? <Check className="h-3 w-3 text-[var(--positive)]" /> : <Copy className="h-3 w-3" />}
+                        <span>baw</span>
+                      </button>
+                    </>
                   )}
                 </div>
               </div>

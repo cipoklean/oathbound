@@ -2,19 +2,23 @@ import { useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
+  Check,
   CheckCircle2,
+  Copy,
   ExternalLink,
   Flame,
   Hash,
   Loader2,
   ShieldAlert,
   ShieldCheck,
+  Terminal,
   Wallet,
 } from "lucide-react";
-import { getAddress, isAddress, keccak256, parseEther, stringToHex, type Address, type Hex } from "viem";
+import { encodeFunctionData, getAddress, isAddress, keccak256, parseEther, stringToHex, type Address, type Hex } from "viem";
 import type { WalletState } from "../hooks/useWallet";
 import {
   AGENT_ID_ABI,
+  CHAIN_ID,
   CONTRACTS,
   decodeContractError,
   LINKS,
@@ -22,7 +26,7 @@ import {
   publicClient,
   type ProtocolStats,
 } from "../lib/contracts";
-import { formatAmount, formatUtcDate, shortAddr, shortHash } from "../lib/format";
+import { copyToClipboard, formatAmount, formatUtcDate, shortAddr, shortHash } from "../lib/format";
 
 interface DeclarePanelProps {
   wallet: WalletState;
@@ -68,6 +72,8 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
   const [txStage, setTxStage] = useState<"idle" | "simulating" | "signing" | "pending" | "confirmed" | "error">("idle");
   const [txHash, setTxHash] = useState<string | null>(null);
   const [txError, setTxError] = useState<string | null>(null);
+  const [showCli, setShowCli] = useState(false);
+  const [copiedCli, setCopiedCli] = useState(false);
 
   const minBond = stats?.minBond ?? 1_000_000_000_000_000n;
   const minDeadlineSec = Number(stats?.minDeadline ?? 60n);
@@ -203,6 +209,27 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
 
   const countsAsBonded = stakeWei >= minBond;
 
+  const bawCommand = useMemo(() => {
+    if (!normalizedCounterparty || !taskHash || taskError || deadlineSec === 0n || deadlineError || stakeError) {
+      return null;
+    }
+    const inputData = encodeFunctionData({
+      abi: PROMISE_BOND_ABI,
+      functionName: "declarePromise",
+      args: [taskHash, normalizedCounterparty, deadlineSec],
+    });
+    const fromAddr = wallet.address ?? "<YOUR_AGENT_ID_WALLET>";
+    return `baw contract-call preview --binanceChainId ${CHAIN_ID} --from ${fromAddr} --to ${CONTRACTS.promiseBond} --value ${stakeWei.toString()} --inputData ${inputData} --json`;
+  }, [normalizedCounterparty, taskHash, taskError, deadlineSec, deadlineError, stakeError, stakeWei, wallet.address]);
+
+  const handleCopyCli = async () => {
+    if (!bawCommand) return;
+    if (await copyToClipboard(bawCommand)) {
+      setCopiedCli(true);
+      setTimeout(() => setCopiedCli(false), 1600);
+    }
+  };
+
   const canSubmit =
     Boolean(wallet.address) &&
     !wallet.isWrongChain &&
@@ -311,6 +338,17 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
             placeholder="0x..."
             className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 font-mono text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent)] focus:outline-none"
           />
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCounterpartyInput(CONTRACTS.maintainerCounterparty)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--ink-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--ink)] cursor-pointer"
+            >
+              <ShieldCheck className="h-3 w-3 text-[var(--positive)]" />
+              <span>Use Maintainer Agent ID ({shortAddr(CONTRACTS.maintainerCounterparty)})</span>
+            </button>
+          </div>
 
           {cpCheck === "checking" && (
             <p className="flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
@@ -653,11 +691,11 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
         </div>
 
         {/* Submit CTA */}
-        <div className="mt-6 pt-4">
+        <div className="mt-6 space-y-3 pt-4">
           {!wallet.address ? (
             <button
               type="button"
-              onClick={wallet.connect}
+              onClick={() => void wallet.connect()}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)] cursor-pointer"
             >
               <Wallet className="h-4 w-4" />
@@ -694,6 +732,54 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
               </span>
             </button>
           )}
+
+          {/* Agentic Wallet CLI (baw) two-step preview fallback */}
+          <div className="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3">
+            <button
+              type="button"
+              onClick={() => setShowCli((s) => !s)}
+              className="flex w-full items-center justify-between text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink)] cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Terminal className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span>Using Agentic Wallet CLI (baw)?</span>
+              </span>
+              <span className="text-[11px] text-[var(--ink-muted)]">{showCli ? "Hide" : "Show command"}</span>
+            </button>
+
+            {showCli && (
+              <div className="mt-2.5 space-y-2 border-t border-[var(--border)] pt-2.5">
+                {bawCommand ? (
+                  <>
+                    <pre className="max-h-24 overflow-x-auto whitespace-pre-wrap break-all rounded-md border border-[var(--border)] bg-[var(--surface)] p-2 font-mono text-[11px] text-[var(--ink-secondary)]">
+                      {bawCommand}
+                    </pre>
+                    <button
+                      type="button"
+                      onClick={handleCopyCli}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] px-2.5 text-[11px] font-medium text-[var(--ink)] hover:border-[var(--accent)] cursor-pointer"
+                    >
+                      {copiedCli ? (
+                        <>
+                          <Check className="h-3 w-3 text-[var(--positive)]" />
+                          <span>Copied baw preview command</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" />
+                          <span>Copy baw preview command</span>
+                        </>
+                      )}
+                    </button>
+                  </>
+                ) : (
+                  <p className="text-[11px] text-[var(--ink-muted)]">
+                    Fill in a valid counterparty address and promise description to generate the exact baw contract-call preview command.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

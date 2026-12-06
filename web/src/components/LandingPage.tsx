@@ -22,6 +22,7 @@ import { copyToClipboard, formatAmount, shortAddr } from "../lib/format";
 
 interface LandingPageProps {
   stats: ProtocolStats | null;
+  distinctHolders: number;
   onLaunchApp: (tab?: "declare" | "ledger" | "reputation") => void;
 }
 
@@ -238,7 +239,7 @@ function LifecycleShowcase() {
   );
 }
 
-export function LandingPage({ stats, onLaunchApp }: LandingPageProps) {
+export function LandingPage({ stats, distinctHolders, onLaunchApp }: LandingPageProps) {
   const [copiedSkill, setCopiedSkill] = useState(false);
 
   const handleCopySkill = async () => {
@@ -428,9 +429,9 @@ export function LandingPage({ stats, onLaunchApp }: LandingPageProps) {
                 tone: "var(--accent)",
               },
               {
-                label: "Owner Powers",
-                value: "None",
-                sub: "No admin · No upgrade",
+                label: "Active Agent IDs",
+                value: String(distinctHolders),
+                sub: "Distinct interacting holders",
                 tone: "var(--positive)",
               },
             ].map((item, idx) => (
