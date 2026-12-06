@@ -133,6 +133,7 @@ export const PROMISE_BOND_ABI = [
     outputs: [],
     stateMutability: "nonpayable",
   },
+  { type: "error", name: "InvalidRegistry", inputs: [] },
   { type: "error", name: "NotAgentIdHolder", inputs: [{ name: "account", type: "address" }] },
   { type: "error", name: "CounterpartyNotAgentIdHolder", inputs: [{ name: "account", type: "address" }] },
   { type: "error", name: "SelfPromise", inputs: [] },
@@ -252,7 +253,10 @@ const ERROR_MESSAGES: Record<string, string> = {
   DeadlinePassed: "The deadline has already passed. Only expire() remains.",
   DeadlineNotPassed: "Deadline has not passed yet. Wait until after the deadline to expire.",
   NothingToClaim: "No deferred refund is pending for this wallet.",
+  NoSurplus: "No unaccounted surplus BNB is present in the contract.",
   TransferFailed: "Native transfer failed at the recipient address.",
+  Reentrant: "Reentrancy guard triggered.",
+  InvalidRegistry: "Invalid Agent ID registry contract.",
 };
 
 export function decodeContractError(err: unknown): string {

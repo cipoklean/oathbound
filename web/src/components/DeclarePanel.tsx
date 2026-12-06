@@ -178,8 +178,8 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
       const found = DEADLINE_PRESETS.find((p) => p.id === deadlinePreset);
       offsetSec = found ? found.seconds : 24 * 3600;
     }
-    if (offsetSec < minDeadlineSec) {
-      return { deadlineSec: 0n, deadlineError: `Minimum deadline is ${minDeadlineSec} seconds.` };
+    if (offsetSec < minDeadlineSec + 60) {
+      return { deadlineSec: 0n, deadlineError: "Minimum deadline is 2 minutes (0.04 hours) to allow wallet signing." };
     }
     if (offsetSec > maxDeadlineSec) {
       return { deadlineSec: 0n, deadlineError: "Maximum deadline is 365 days (8,760 hours)." };
@@ -219,9 +219,29 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
     txStage !== "signing" &&
     txStage !== "pending";
 
+  const computeFreshDeadline = () => {
+    const baseNow = Math.max(Math.floor(Date.now() / 1000), Number(stats?.blockTimestamp ?? 0n));
+    if (deadlinePreset === "custom") {
+      const hrs = Number(customHours);
+      if (!Number.isFinite(hrs) || hrs <= 0) return 0n;
+      const offsetSec = Math.round(hrs * 3600);
+      if (offsetSec < minDeadlineSec + 60 || offsetSec > maxDeadlineSec) return 0n;
+      return BigInt(baseNow + offsetSec);
+    }
+    const found = DEADLINE_PRESETS.find((p) => p.id === deadlinePreset);
+    return BigInt(baseNow + (found ? found.seconds : 24 * 3600));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!wallet.address || !normalizedCounterparty || !taskHash) return;
+    if (!canSubmit || !wallet.address || !normalizedCounterparty || !taskHash) return;
+
+    const freshDeadline = computeFreshDeadline();
+    if (freshDeadline === 0n) {
+      setTxError("Deadline is out of the valid range (at least 2 minutes and at most 365 days).");
+      setTxStage("error");
+      return;
+    }
 
     const wc = wallet.getWalletClient();
     if (!wc) {
@@ -239,7 +259,7 @@ export function DeclarePanel({ wallet, stats, onSuccess, onJumpToLedger }: Decla
         address: CONTRACTS.promiseBond,
         abi: PROMISE_BOND_ABI,
         functionName: "declarePromise",
-        args: [taskHash, normalizedCounterparty, deadlineSec],
+        args: [taskHash, normalizedCounterparty, freshDeadline],
         value: stakeWei,
         account: wallet.address,
       });

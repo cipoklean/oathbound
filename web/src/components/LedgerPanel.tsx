@@ -11,7 +11,7 @@ import {
   Search,
   Undo2,
 } from "lucide-react";
-import { isAddress, type Address } from "viem";
+import { getAddress, isAddress, type Address } from "viem";
 import type { WalletState } from "../hooks/useWallet";
 import {
   CONTRACTS,
@@ -150,7 +150,7 @@ export function LedgerPanel({
     setClaimBusy(true);
     setBanner(null);
     try {
-      const target = trimmed ? (trimmed as Address) : ZERO_ADDR;
+      const target = trimmed ? getAddress(trimmed) : ZERO_ADDR;
       const { request } = await publicClient.simulateContract({
         address: CONTRACTS.promiseBond,
         abi: PROMISE_BOND_ABI,

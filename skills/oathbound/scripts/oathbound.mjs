@@ -249,7 +249,8 @@ async function readPromise(promiseId) {
   const id = BigInt(promiseId);
   const count = decUint(await ethCall(CONFIG.promiseBond, SEL.promiseCount), 0);
   if (id < 0n || id >= count) {
-    throw new Error(`InvalidPromise(${id}): only ${count} promise(s) exist (valid IDs: 0..${count > 0n ? count - 1n : "none"})`);
+    const rangeHint = count === 0n ? "no promises declared yet" : `valid IDs: 0..${count - 1n}`;
+    throw new Error(`InvalidPromise(${id}): only ${count} promise(s) exist (${rangeHint})`);
   }
   const res = await ethCall(CONFIG.promiseBond, SEL.getPromise + encUint(id));
   const statusIdx = Number(decUint(res, 3));
